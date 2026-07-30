@@ -90,7 +90,7 @@ export function ResultCard({ result }: { result: ResultData }) {
             <p className="text-xs text-muted-foreground mt-1">Marks</p>
           </div>
           <div className="text-right">
-            <p className="text-4xl font-bold tracking-tight text-emerald-500">
+            <p className="text-4xl font-bold tracking-tight text-green-500">
               <AnimatedNumber value={result.rank} />
               <span className="text-base font-normal text-muted-foreground">
                 /{TOTAL_STUDENTS}
