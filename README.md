@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PGCET 2026 MCA Result
 
-## Getting Started
+**Live:** [pgcet-2026-mca-results.vercel.app](https://pgcet-2026-mca-results.vercel.app)
 
-First, run the development server:
+An unofficial result and rank checker for Karnataka PGCET 2026 MCA — enter a register number to see marks and rank, computed by an independent OMR-processing pipeline ([pgcet-processor](https://github.com/Praveen-here/pgcet-processor)) while waiting on KEA's official publication.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+- **Register number lookup** — instant marks, rank, and a correct/wrong/grace/unanswered breakdown
+- **Shareable results** — a "Copy link"/"Share" action produces a URL that deep-links straight back to that result
+- **Feedback collection** — a short prompt after each result asks whether it looked accurate, stored separately for tracking real-world extraction accuracy
+
+## Tech stack
+
+- **Next.js 16** (App Router, Turbopack)
+- **TypeScript**
+- **Tailwind CSS v4**
+- **shadcn/ui** components
+- **Framer Motion** — animated result numbers
+- **MongoDB Atlas** — `results` and `feedback` collections, queried via Next.js API routes
+
+## Project structure
+
+```
+src/
+├── app/
+│   ├── page.tsx              Register number search + result display
+│   ├── layout.tsx
+│   ├── globals.css
+│   └── api/
+│       ├── result/route.ts    GET  ?registerNumber= → single result lookup
+│       └── feedback/route.ts  POST → stores accuracy feedback
+├── components/
+│   ├── result-card.tsx        Marks/rank/breakdown display
+│   ├── feedback-form.tsx      Post-result accuracy prompt
+│   ├── animated-number.tsx    Spring-animated count-up
+│   └── ui/                    shadcn primitives (button, card, input, label, textarea)
+└── lib/
+    ├── mongodb.ts              Cached MongoDB client (serverless-safe connection reuse)
+    └── constants.ts            Cohort-wide stats (total students, average marks)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+git clone https://github.com/Praveen-here/pgcet-2026-mca-results.git
+cd pgcet-2026-mca-results
+npm install
+cp .env.example .env.local   # fill in your MongoDB URI
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Description |
+|---|---|
+| `MONGODB_URI` | MongoDB Atlas connection string (database: `pgcet-2026-mca-results`) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Set in `.env.local` — gitignored, never committed.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Data source
 
-## Deploy on Vercel
+Results are computed by [pgcet-processor](https://github.com/Praveen-here/pgcet-processor), a separate OpenCV-based OMR pipeline that extracts and ranks results directly from scanned answer sheets, then publishes the final ranked list into the `results` collection this app queries.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Disclaimer
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This is an **unofficial, independently computed** result checker, not affiliated with KEA. It's provided for students' reference while awaiting the official result — always confirm against KEA's official publication.
